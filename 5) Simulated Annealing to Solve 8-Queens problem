@@ -1,0 +1,40 @@
+import random
+import math
+
+def cost(board):
+    conflicts = 0
+    for i in range(8):
+        for j in range(i + 1, 8):
+            if abs(board[i] - board[j]) == abs(i - j):
+                conflicts += 1
+    return conflicts
+
+def simulated_annealing():
+    while True:
+        board = [random.randint(0, 7) for _ in range(8)]
+        T = 100
+        alpha = 0.99
+
+        while T > 0.1:
+            current = cost(board)
+
+            if current == 0:
+                print("Solution Found!")
+                for row in range(8):
+                    print(" ".join("Q" if board[col] == row else "." for col in range(8)))
+                print("Cost:", current)
+                return
+
+            new_board = board.copy()
+            col = random.randint(0, 7)
+            new_board[col] = random.randint(0, 7)
+
+            new_cost = cost(new_board)
+            delta = new_cost - current
+
+            if delta < 0 or random.random() < math.exp(-delta / T):
+                board = new_board
+
+            T *= alpha
+
+simulated_annealing()
