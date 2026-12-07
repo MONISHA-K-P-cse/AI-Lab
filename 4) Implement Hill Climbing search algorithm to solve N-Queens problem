@@ -1,0 +1,40 @@
+import random
+
+def heuristic(board):
+    conflicts = 0
+    for i in range(4):
+        for j in range(i + 1, 4):
+            if board[i] == board[j] or abs(board[i] - board[j]) == abs(i - j):
+                conflicts += 1
+    return conflicts
+
+def hill_climbing():
+    while True:
+        board = [random.randint(0, 3) for _ in range(4)]
+
+        while True:
+            current = heuristic(board)
+
+            if current == 0:
+                print("Solution Found!")
+                for row in range(4):
+                    print(" ".join("Q" if board[col] == row else "." for col in range(4)))
+                print("Cost:", current)
+                return
+
+            neighbors = []
+            for col in range(4):
+                for row in range(4):
+                    new = board.copy()
+                    new[col] = row
+                    neighbors.append((heuristic(new), new))
+
+            best = min(score for score, b in neighbors)
+
+            if best >= current:
+                break
+
+            choices = [b for score, b in neighbors if score == best]
+            board = random.choice(choices)
+
+hill_climbing()
