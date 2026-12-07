@@ -1,0 +1,55 @@
+
+def dls(state, goal, depth, path):
+    if state == goal:
+        return True
+
+    if depth == 0:
+        return False
+
+    zero = state.index(0)
+    row, col = divmod(zero, 3)
+
+    for dr, dc in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+        r, c = row + dr, col + dc
+
+        if 0 <= r < 3 and 0 <= c < 3:
+            pos = r * 3 + c
+            new = list(state)
+            new[zero], new[pos] = new[pos], new[zero]
+            new = tuple(new)
+
+            if new not in path:
+                if dls(new, goal, depth - 1, path + [new]):
+                    return True
+    return False
+
+
+def ids(start, goal):
+    print("Initial State:")
+    for i in range(0, 9, 3):
+        print(*start[i:i+3])
+
+    for depth in range(20):
+        print("\nDepth =", depth)
+
+        if dls(start, goal, depth, [start]):
+            print("Solution found!")
+
+            print("\nGoal State:")
+            for i in range(0, 9, 3):
+                print(*goal[i:i+3])
+
+            print("\nIDS completed successfully.")
+            return
+        elif depth == 0:
+            print("No solution found")
+        else:
+            print("Searching...")
+
+    print("No solution found!")
+
+
+start = (1, 2, 3, 4, 0, 6, 7, 5, 8)
+goal = (1, 2, 3, 4, 5, 6, 7, 8, 0)
+
+ids(start, goal)
