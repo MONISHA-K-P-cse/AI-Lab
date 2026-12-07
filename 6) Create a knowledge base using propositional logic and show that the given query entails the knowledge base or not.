@@ -1,0 +1,18 @@
+from itertools import product
+
+entails = True
+
+print("Truth Table Enumeration:")
+print("P\tQ\tKB")
+
+for P, Q in product([False, True], repeat=2):
+    KB = ((not P) or Q) and P
+    print(f"{'T' if P else 'F'}\t{'T' if Q else 'F'}\t{'T' if KB else 'F'}")
+
+    if KB and not Q:
+        entails = False
+
+if entails:
+    print("\nKB entails Q")
+else:
+print("\nKB does not entail Q")
