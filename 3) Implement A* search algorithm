@@ -1,0 +1,71 @@
+import heapq
+
+def misplaced(s, goal):
+    return sum(a != b and a != 0 for a, b in zip(s, goal))
+
+def manhattan(s, goal):
+    pos = {v: i for i, v in enumerate(goal)}
+    return sum(abs(i//3 - pos[v]//3) +
+               abs(i%3 - pos[v]%3)
+               for i, v in enumerate(s) if v != 0)
+
+def astar(start, goal, h):
+    pq = [(h(start, goal), 0, start, [])]
+    visited = {}
+
+    while pq:
+        f, g, state, path = heapq.heappop(pq)
+
+        if state in visited and visited[state] <= g:
+            continue
+
+        visited[state] = g
+
+        if state == goal:
+            print("Solution found!")
+            print("Goal State:")
+            for i in range(0, 9, 3):
+                print(*goal[i:i+3])
+            print("Total moves =", g)
+            return
+
+        z = state.index(0)
+        r, c = divmod(z, 3)
+
+        for dr, dc in [(-1,0), (1,0), (0,-1), (0,1)]:
+            nr, nc = r+dr, c+dc
+
+            if 0 <= nr < 3 and 0 <= nc < 3:
+                j = nr*3 + nc
+                new = list(state)
+                new[z], new[j] = new[j], new[z]
+                new = tuple(new)
+
+                if new not in visited or g+1 < visited[new]:
+                    heapq.heappush(
+                        pq, (g+1+h(new, goal), g+1,
+                             new, path+[state])
+                    )
+
+    print("Solution not found")
+
+
+start1 = (5,4,0,6,1,8,7,3,2)
+goal1 = (1,2,3,4,5,6,7,8,0)
+
+print("Case I: Misplaced Tiles")
+print("Initial State:")
+for i in range(0,9,3):
+    print(*start1[i:i+3])
+print("g=0, h=7, f=7")
+astar(start1, goal1, misplaced)
+
+start2 = (2,8,3,1,6,4,7,0,5)
+goal2 = (1,2,3,8,0,4,7,6,5)
+
+print("\nCase II: Manhattan Distance")
+print("Initial State:")
+for i in range(0,9,3):
+    print(*start2[i:i+3])
+print("g=0, h=5, f=5")
+astar(start2, goal2, manhattan)
