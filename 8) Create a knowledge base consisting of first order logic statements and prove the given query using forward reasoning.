@@ -1,0 +1,81 @@
+ef unify(pattern, fact, sub):
+    if pattern.startswith("?"):
+        if pattern in sub:
+            return sub if sub[pattern] == fact else None
+        sub[pattern] = fact
+        return sub
+
+    return sub if pattern == fact else None
+
+
+def match(premises, facts, sub={}):
+    if not premises:
+        return [sub]
+
+    results = []
+    for fact in facts:
+        s = unify_all(premises[0], fact, sub.copy())
+        if s is not None:
+            results += match(premises[1:], facts, s)
+    return results
+
+
+def unify_all(pattern, fact, sub):
+    if len(pattern) != len(fact):
+        return None
+
+    for p, f in zip(pattern, fact):
+        sub = unify(p, f, sub)
+        if sub is None:
+            return None
+    return sub
+
+
+def forward_chaining(facts, rules, query):
+    changed = True
+    step = 1
+
+    while changed:
+        changed = False
+
+        for premises, conclusion in rules:
+            for sub in match(premises, facts):
+                new_fact = tuple(
+                    sub.get(x, x) for x in conclusion
+                )
+
+                if new_fact not in facts:
+                    facts.append(new_fact)
+                    print("Step", step, ":", new_fact)
+                    step += 1
+                    changed = True
+
+                if new_fact == query:
+                    print("\nQuery proved successfully!")
+                    return
+
+
+    print("\nQuery cannot be proved.")
+
+facts = [
+    ("Parent", "John", "Mary"),
+    ("Parent", "Mary", "Sam")
+]
+
+rules = [
+    ([("Parent", "?x", "?y")],
+     ("Ancestor", "?x", "?y")),
+
+    ([("Parent", "?x", "?y"),
+      ("Ancestor", "?y", "?z")],
+     ("Ancestor", "?x", "?z"))
+]
+
+query = ("Ancestor", "John", "Sam")
+
+print("Knowledge Base:")
+for fact in facts:
+    print(fact)
+
+print("\nForward Chaining Process:")
+forward_chaining(facts, rules, query)
