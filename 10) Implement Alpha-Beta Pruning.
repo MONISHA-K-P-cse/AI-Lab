@@ -1,0 +1,35 @@
+def alphabeta(node, alpha, beta, maximizing):
+    if isinstance(node, int):
+        return node
+
+    if maximizing:
+        value = float('-inf')
+        for i, child in enumerate(node):
+            value = max(value, alphabeta(child, alpha, beta, False))
+            alpha = max(alpha, value)
+
+            if beta <= alpha:
+                print("Pruned:", node[i+1:])
+                break
+        return value
+
+    else:
+        value = float('inf')
+        for i, child in enumerate(node):
+            value = min(value, alphabeta(child, alpha, beta, True))
+            beta = min(beta, value)
+
+            if beta <= alpha:
+                print("Pruned:", node[i+1:])
+                break
+        return value
+
+
+tree = [
+    [[5, 3], [4, 18]],
+    [[5, 4], [50, 3]]
+]
+
+result = alphabeta(tree, float('-inf'), float('inf'), True)
+
+print("Optimal value =", result)
