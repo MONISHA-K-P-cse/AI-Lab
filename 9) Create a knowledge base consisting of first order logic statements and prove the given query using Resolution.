@@ -1,0 +1,78 @@
+def unify(a, b, sub):
+    if a == b:
+        return sub
+    if a.startswith("?"):
+        sub[a] = b
+        return sub
+    if b.startswith("?"):
+        sub[b] = a
+        return sub
+    return None
+
+
+def substitute(literal, sub):
+    sign, pred, args = literal
+    return (sign, pred, tuple(sub.get(x, x) for x in args))
+
+
+def resolve(c1, c2):
+    for l1 in c1:
+        for l2 in c2:
+            if l1[0] != l2[0] and l1[1] == l2[1]:
+                sub = {}
+                for a, b in zip(l1[2], l2[2]):
+                    sub = unify(a, b, sub)
+                    if sub is None:
+                        break
+                else:
+                    result = [
+                        substitute(x, sub)
+                        for x in c1 if x != l1
+                    ] + [
+                        substitute(x, sub)
+                        for x in c2 if x != l2
+                    ]
+                    return result
+    return None
+
+
+def display(clause):
+    if not clause:
+        return "{}"
+    return " OR ".join(
+        ("" if sign else "NOT ") + pred + "(" + ",".join(args) + ")"
+        for sign, pred, args in clause
+    )
+
+
+c1 = [(False, "Human", ("?x",)),
+      (True, "Mortal", ("?x",))]
+
+c2 = [(True, "Human", ("Socrates",))]
+
+c3 = [(False, "Human", ("Socrates",))]
+
+c4 = [(False, "Mortal", ("Socrates",))]
+
+print("Knowledge Base:")
+print(display(c1))
+print(display(c3))
+
+print("\nNegated Query:")
+print(display(c4))
+
+print("\nResolution Steps:")
+
+r1 = resolve(c1, c4)
+print(display(c1), "AND", display(c4))
+print("=>", display(r1))
+
+r2 = resolve(r1, c3)
+print(display(r1), "AND", display(c3))
+print("=>", display(r2))
+
+if r2 == []:
+    print("\nEmpty clause obtained!")
+    print("Query is PROVED using Resolution.")
+else:
+    print("\nQuery cannot be proved.")
